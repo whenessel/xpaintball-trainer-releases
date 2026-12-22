@@ -1,0 +1,79 @@
+# Каналы прошивок: копия файлов релизов на Pages и манифест beta/stable.
+#
+# Порядок шагов и есть защита от рассинхрона: сверить файлы релизов → выложить
+# копию → скачать каждый образ по обоим адресам и сверить → только потом обновить
+# манифест в main. Упал любой шаг — основной манифест остаётся прежним.
+#
+# Кнопка Run workflow пересобирает всё заново; запускать можно сколько угодно раз.
+name: Каналы прошивок
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+# Строго по одному: два прогона вперемешку выложили бы разные ревизии.
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Забрать исходники
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Адрес Pages
+        id: pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Скачать опубликованные релизы
+        run: |
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            | jq 'add // []' > "$RUNNER_TEMP/releases.json"
+          mkdir -p "$RUNNER_TEMP/assets"
+          jq -r '.[] | select(.draft | not) | .tag_name | select(startswith("fw-v"))' \
+            "$RUNNER_TEMP/releases.json" | while read -r tag; do
+            gh release download "$tag" --dir "$RUNNER_TEMP/assets/$tag"
+          done
+
+      - name: Сверить файлы и собрать сайт
+        env:
+          PAGES_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          python3 tools/channels.py build --releases "$RUNNER_TEMP/releases.json" \
+            --assets "$RUNNER_TEMP/assets" --previous fw/manifest.json \
+            --site "$RUNNER_TEMP/site" --repo "$GITHUB_REPOSITORY" --pages-url "$PAGES_URL"
+
+      - name: Упаковать сайт
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: ${{ runner.temp }}/site
+
+      - name: Выложить на Pages
+        id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+      - name: Сверить оба адреса
+        run: python3 tools/channels.py verify --manifest "$RUNNER_TEMP/site/fw/manifest.json"
+
+      - name: Обновить манифест в main
+        run: |
+          mkdir -p fw
+          cp "$RUNNER_TEMP/site/fw/manifest.json" fw/manifest.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add fw/manifest.json
+          git commit -m "Каналы прошивок: ревизия $(jq .revision fw/manifest.json)"
+          git push origin HEAD:main

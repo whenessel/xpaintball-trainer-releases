@@ -1,0 +1,23 @@
+# Релиз опубликован, снят, удалён или изменён — запустить публикацию каналов.
+#
+# Отдельный файл, потому что событие release выполняется на теге релиза: оттуда
+# взялась бы старая копия workflow, а окружение github-pages по умолчанию пускает
+# только основную ветку. Поэтому здесь лишь запуск publish.yml на main.
+name: Релиз изменился
+
+on:
+  release:
+    types: [published, unpublished, deleted, edited, released]
+
+permissions:
+  actions: write
+
+jobs:
+  dispatch:
+    if: startsWith(github.event.release.tag_name, 'fw-v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Запустить публикацию каналов
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run publish.yml --repo "$GITHUB_REPOSITORY" --ref main
