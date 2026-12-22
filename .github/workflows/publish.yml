@@ -22,6 +22,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: write
       pages: write
       id-token: write
@@ -60,6 +61,22 @@ jobs:
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: ${{ runner.temp }}/site
+
+      # Загруженный архив появляется в списке артефактов прогона не сразу. На первом
+      # выпуске (2026-12-22) deploy-pages дважды искал его через секунду после
+      # загрузки, находил 0 штук и падал, поэтому сначала ждём его в том же списке.
+      - name: Дождаться архива
+        run: |
+          for _ in $(seq 30); do
+            count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=github-pages" \
+              --jq .total_count)
+            if [ "$count" -gt 0 ]; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo '::error::архив сайта не появился в прогоне за минуту'
+          exit 1
 
       - name: Выложить на Pages
         id: deploy
