@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "revision": 1797945458,
+  "channels": {
+    "stable": {
+      "schema": 1,
+      "version": "1.1.0",
+      "build": 1,
+      "images": [
+        {
+          "role": "hub",
+          "board": "t-display-s3",
+          "file": "hub.bin",
+          "size": 576416,
+          "sha256": "b7fbebb85893fe4bbc1a561d0fe7b622d6589a4f28fa90fd2a1085633cba3ca6",
+          "elfSha256": "c3308ea109622234dd36b3f7d0224e02aed439a84d27fe7f0722449982763d43",
+          "urls": [
+            "https://github.com/whenessel/xpaintball-trainer-releases/releases/download/fw-v1.1.0/hub.bin",
+            "https://whenessel.github.io/xpaintball-trainer-releases/fw/1.1.0/hub.bin"
+          ]
+        },
+        {
+          "role": "sensor",
+          "board": "c3-super-mini",
+          "file": "sensor.bin",
+          "size": 540192,
+          "sha256": "c33352ed36bfeea742a308afa370d447f492cb582dd568c7cad611e5c0f05306",
+          "elfSha256": "87b318325acf3a35478c6754356c2f576dd2fde04d94a1df25c9f03b104e504b",
+          "urls": [
+            "https://github.com/whenessel/xpaintball-trainer-releases/releases/download/fw-v1.1.0/sensor.bin",
+            "https://whenessel.github.io/xpaintball-trainer-releases/fw/1.1.0/sensor.bin"
+          ]
+        }
+      ],
+      "notes": {
+        "ru": [
+          "Хаб и мишени сообщают версию прошивки приложению.",
+          "Мишень мигает по кнопке «Мигнуть» в приложении."
+        ],
+        "en": [
+          "The hub and the targets report their firmware version to the app.",
+          "A target flashes when you tap Blink in the app."
+        ]
+      }
+    },
+    "beta": {
+      "schema": 1,
+      "version": "1.1.0",
+      "build": 1,
+      "images": [
+        {
+          "role": "hub",
+          "board": "t-display-s3",
+          "file": "hub.bin",
+          "size": 576416,
+          "sha256": "b7fbebb85893fe4bbc1a561d0fe7b622d6589a4f28fa90fd2a1085633cba3ca6",
+          "elfSha256": "c3308ea109622234dd36b3f7d0224e02aed439a84d27fe7f0722449982763d43",
+          "urls": [
+            "https://github.com/whenessel/xpaintball-trainer-releases/releases/download/fw-v1.1.0/hub.bin",
+            "https://whenessel.github.io/xpaintball-trainer-releases/fw/1.1.0/hub.bin"
+          ]
+        },
+        {
+          "role": "sensor",
+          "board": "c3-super-mini",
+          "file": "sensor.bin",
+          "size": 540192,
+          "sha256": "c33352ed36bfeea742a308afa370d447f492cb582dd568c7cad611e5c0f05306",
+          "elfSha256": "87b318325acf3a35478c6754356c2f576dd2fde04d94a1df25c9f03b104e504b",
+          "urls": [
+            "https://github.com/whenessel/xpaintball-trainer-releases/releases/download/fw-v1.1.0/sensor.bin",
+            "https://whenessel.github.io/xpaintball-trainer-releases/fw/1.1.0/sensor.bin"
+          ]
+        }
+      ],
+      "notes": {
+        "ru": [
+          "Хаб и мишени сообщают версию прошивки приложению.",
+          "Мишень мигает по кнопке «Мигнуть» в приложении."
+        ],
+        "en": [
+          "The hub and the targets report their firmware version to the app.",
+          "A target flashes when you tap Blink in the app."
+        ]
+      }
+    }
+  }
+}
